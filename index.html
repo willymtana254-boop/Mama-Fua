@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mama Fua:Laundry and cleaning requests</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800family=Nunito+Sans:wght@400;700display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1 id="name">Mama Fua</h1>
+<p>Fresh laundry and a clean home,without leaving the house.</p>
+<a class="cta" href="#req">Book a visit</a>
+<a class="cta alt" id="call" hidden>Call</a>
+</header>
+<main>
+    <ol class="steps"><li>Pick services</li><li>Send on WhatsApp</li><li>Get price an time</li></ol>
+    <form id="req">
+      <h2>What do you need?</h2>
+      <div class="tiles">
+        <label><input type= "checkbox" name="s" value="Washing Clothes"><span>🧺</span>Washing clothes</label>
+        <label><input type= "checkbox" name="s" value="Ironing"><span>👔</span>Ironing</label>
+        <label><input type= "checkbox" name="s" value="Bedding and curtains"><span>🛏️</span>Bedding and Curtains</label>
+        <label><input type= "checkbox" name="s" value="House cleaning"><span>🧹</span>House cleaning</label>
+      </div>
+        <label class="f">How much work?<select id="size"><option>Small</option><option selected>Medium</option><option>Large</option></select></label>
+        <label class="f">Your name<input id="who" required autocomplete="name"></label>
+        <label class="f">Your phone<input id="tel" type="tel" required pattern="(0|\+?254)[17][0-9]{8}"placeholder="0712345678"></label>
+        <label class="f">Estate and house number<input id="where"required></label>
+        <label class="f">Day<input id="day" type="date" required></label>
+        <label class="f">Time<select id="time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+        <label class="f">Notes (optional)<textarea id="note" rows="2"></textarea></label>
+        <button>Send on WhatsApp</button>
+        <p id="msg" role="status"></p>
+    </form>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
