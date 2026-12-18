@@ -1,20 +1,31 @@
 <?php
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ClientRequestController;
+use App\Http\Controllers\MamaFuaController;
+use App\Http\Controllers\PublicController;
+Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
+Route::get('/',[PublicController::class,'index'])->name('home');
 
-Route::get('/', function () {
-    return view('welcome');
+// Breeze sends users to  /dashboard after login: route each role to its own area
+Route::get('/dashboard',fn () =>match(auth()->user()->role) {
+    'admin'    = redirect()->route('admin.index'),
+    'mama_fua' = redirect()->route('fua.dashboard'),
+    default    = redirect()->route('home'),
+})->middleware('auth')->name('dashboard');
+
+Route::middleware(['auth','role:client'])->group(function(){
+    Route::post('/mama-fuas/{profile}/request',[ClientRequestController::class,'store'])->name('requests.store');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth','role:mama_fua'])->prefix('fua')->group(function() {
+    Route::get('/',[MamaFuaController::class,'dashboard'])->name('fua.dashboard');
+    Route::patch('/requests/{serviceRequest}',[MamaFuaController::class,'updateRequest'])->name('fua.requests.update');
+});
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+Route::middleware(['auth','role:admin'])->prefix('admin')->group(function(){
+    Route::get('/',[AdminController::class,'index'])->name('admin.index');
+    Route::patch('/mama-fuas/{profile}',[AdminController::class,'setstatus'])->name('admin.status');
 });
 
 require __DIR__.'/auth.php';
