@@ -14,7 +14,7 @@ class ClientRequestController extends Controller
         $data = $request->validate([
             'services' => 'required|array|min:1',
             'services.*'=> 'string',
-            'size'      => 'required|in:small,Medium,Large',
+            'size'      => 'required|in:small,medium,large',
             'day'       =>  'required|date|after_or_equal:today',
             'time'      =>  'required|in:Morning,Afternoon',
             'location'  =>  'required|string|max:255',
