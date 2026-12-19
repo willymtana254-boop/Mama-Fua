@@ -48,5 +48,19 @@
                 {{ __('Register') }}
             </x-primary-button>
         </div>
+
+        <div class="mt-4">
+            <x-input-label for="role" value="I am a" />
+            <select id="role" name="role" class="block mt-1 w-full rounded-md border-gray-300" onchange="document.getElementById('fua-fields').hidden = this.value !== 'mama_fua'">
+                <option value="client">Client (I need laundry or cleaning)</option>
+                <option value="mama_fua">Mama fua (I offer services)</option>
+            </select>
+        </div>
+
+        <div id="fua-fields" hidden>
+            <div class="mt-4"><x-input-label for ="phone" value="WhatsApp phone" /><x-text-input id="phone" name="phone" class="block mt-1 w-full" placeholder="0712345678" /></div>
+            <div class="mt-4"><x-input-label for ="area"  value="Area you serve"/><x-text-input id="area" name="area" class="block mt-1 w-full"/></div>
+            <div class="mt-4"><x-input-label for ="services" value="services" value="Services(comma separated)"/><x-text-input id="services" name="services" class="block mt-1 w-full" placeholder="Washing clothes, Ironing, House cleaning"/></div>
+        </div>
     </form>
 </x-guest-layout>
