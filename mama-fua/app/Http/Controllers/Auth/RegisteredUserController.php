@@ -16,6 +16,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 
+
 class RegisteredUserController extends Controller
 {
     /**
@@ -54,7 +55,7 @@ class RegisteredUserController extends Controller
                'user_id'  => $user->id,
                'phone'    => $request->phone,
                'area'     => $request->area,
-               'sevices'  => $request->services,
+               'services' => $request->services,
            ]);
         }
 

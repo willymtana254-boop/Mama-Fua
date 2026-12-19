@@ -3,15 +3,15 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ClientRequestController;
 use App\Http\Controllers\MamaFuaController;
 use App\Http\Controllers\PublicController;
-Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/',[PublicController::class,'index'])->name('home');
 
 // Breeze sends users to  /dashboard after login: route each role to its own area
-Route::get('/dashboard',fn () =>match(auth()->user()->role) {
-    'admin'    = redirect()->route('admin.index'),
-    'mama_fua' = redirect()->route('fua.dashboard'),
-    default    = redirect()->route('home'),
+Route::get('/dashboard',fn () => match(auth()->user()->role) {
+    'admin'    => redirect()->route('admin.index'),
+    'mama_fua' => redirect()->route('fua.dashboard'),
+    default    => redirect()->route('home'),
 })->middleware('auth')->name('dashboard');
 
 Route::middleware(['auth','role:client'])->group(function(){

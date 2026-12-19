@@ -14,7 +14,7 @@ class AdminController extends Controller
     }
     public function setStatus(Request $request,MamaFuaProfile $profile)
     {
-        $profile->update($request->validdate(['status'=> 'required|in:approved,rejected,suspended']));
+        $profile->update($request->validate(['status'=> 'required|in:approved,rejected,suspended']));
 
         return back();
 

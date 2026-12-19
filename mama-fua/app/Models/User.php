@@ -31,6 +31,6 @@ class User extends Authenticatable
     }
     public function mamaFuaProfile()
     {
-    return $this->hasOne(\app\Models\MamaFuaProfile::class);
+    return $this->hasOne(\App\Models\MamaFuaProfile::class);
     }
 }
