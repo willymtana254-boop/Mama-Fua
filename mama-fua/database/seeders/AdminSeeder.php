@@ -9,17 +9,10 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = config('app.admin_email');
-        $password = config('app.admin_password');
-
-        if (! is_string($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)
-            || ! is_string($password) || $password === '') {
-            throw new \RuntimeException('Set valid ADMIN_EMAIL and ADMIN_PASSWORD values before seeding the administrator.');
-        }
-
-        User::updateOrCreate(['email' => $email],[
+    
+        User::updateOrCreate(['email' =>'admin@example.com'], [
             'name'=>'Admin',
-            'password'=> Hash::make($password),
+            'password'=> Hash::make('password'),
             'role' => 'admin',
         ]);
     }
