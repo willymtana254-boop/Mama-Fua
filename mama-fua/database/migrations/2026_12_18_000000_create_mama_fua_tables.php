@@ -26,7 +26,7 @@ return new class extends Migration {
             $t->foreignId('client_id')->constrained('users')->cascadeOnDelete();
             $t->foreignId('mama_fua_profile_id')->constrained()->cascadeOnDelete();
             $t->string('services');
-            $t->string('size')->default('Medium');
+            $t->string('size')->default('medium');
             $t->date('day');
             $t->string('time');
             $t->string('location');

@@ -1,8 +1,7 @@
 <?php
-namespace App\Models\MamaFuaprofile;
+namespace App\Http\Controllers;
 
 use App\Models\MamaFuaProfile;
-use App\Models\ServiceRequest;
 use App\Models\ServiceRequest;
 use Illuminate\Http\Request;
 
@@ -15,7 +14,7 @@ class ClientRequestController extends Controller
         $data = $request->validate([
             'services' => 'required|array|min:1',
             'services.*'=> 'string',
-            'size'      => 'required|in:small,Medium,Large',
+            'size'      => 'required|in:small,medium,large',
             'day'       =>  'required|date|after_or_equal:today',
             'time'      =>  'required|in:Morning,Afternoon',
             'location'  =>  'required|string|max:255',
@@ -37,6 +36,6 @@ class ClientRequestController extends Controller
               .($req->note ? "\nNote:{$req->note}": '');
             
         // request is saved;now open WhatsApp with her number
-        return redirect()->away("https://wa.me/{$profile->whatsappNumber()}?text=".rawaurlencode($text));
+        return redirect()->away("https://wa.me/{$profile->whatsappNumber()}?text=".rawurlencode($text));
     }   
 } 
