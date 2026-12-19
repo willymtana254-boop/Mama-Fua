@@ -1,8 +1,7 @@
 <?php
-namespace App\Model\Controller;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\ServicesRequest;
+use App\Models\ServiceRequest;
 use Illuminate\Http\Request;
 
 class MamaFuaController extends Controller

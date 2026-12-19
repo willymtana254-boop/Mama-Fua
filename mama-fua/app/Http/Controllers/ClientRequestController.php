@@ -1,8 +1,7 @@
 <?php
-namespace App\Models\MamaFuaprofile;
+namespace App\Http\Controllers;
 
 use App\Models\MamaFuaProfile;
-use App\Models\ServiceRequest;
 use App\Models\ServiceRequest;
 use Illuminate\Http\Request;
 
@@ -37,6 +36,6 @@ class ClientRequestController extends Controller
               .($req->note ? "\nNote:{$req->note}": '');
             
         // request is saved;now open WhatsApp with her number
-        return redirect()->away("https://wa.me/{$profile->whatsappNumber()}?text=".rawaurlencode($text));
+        return redirect()->away("https://wa.me/{$profile->whatsappNumber()}?text=".rawurlencode($text));
     }   
 } 
