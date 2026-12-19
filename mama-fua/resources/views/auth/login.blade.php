@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <h1>Welcome back</h1>
+    <p class="text-slate-500">Log in to manage your Mama Fua account.</p>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 

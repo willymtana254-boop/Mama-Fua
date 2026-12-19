@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <h1>Create an account</h1>
+    <p class="text-slate-500">Join as a client or an approved Mama Fua.</p>
     <form method="POST" action="{{ route('register') }}">
         @csrf
 

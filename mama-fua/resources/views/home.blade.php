@@ -1,61 +1,123 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mama Fau</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mama Fua - Trusted help near you</title>
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
-<body class="bg-sky-50 text-slate-800">
-<header class="bg-blue-700 text-white p-6 text-center rounded-b-3xl">
-   <h1 class="text-4xl font-bold">Mama Fua</h1>
-   <p>Find a trusted mama fua near you.</p>
-   <div class="mt-3 space-x-2">
-    @auth
-    <a href="{{ route('dashboard') }}" class="bg-yellow-400 text-slate-900 px-4 py-1 rounded-full font-bold">My account</a>
-    @else
-        <a href="{{ route('login') }}" class="bg-white text-slate-900 px-4 py-1 rounded-full font-bold">Log in</a>
-        <a href="{{ route('register')}}" class="bg-yellow-400 text-slate-900 px-4 py-1 rounded-full font-bold">Sign up</a>
-   @endauth
-   </div>
-</header>
+<body>
+<div class="mf-shell">
+    <nav class="mf-nav">
+        <div class="mf-nav-inner">
+            <a href="{{ route('home') }}" class="mf-brand">
+                <span class="mf-brand-mark">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6"/></svg>
+                </span>
+                Mama Fua
+            </a>
+            <div class="mf-nav-actions">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="mf-btn mf-btn-primary">My account</a>
+                @else
+                    <a href="{{ route('login') }}" class="mf-btn mf-btn-secondary">Log in</a>
+                    <a href="{{ route('register') }}" class="mf-btn mf-btn-primary">Sign up</a>
+                @endauth
+            </div>
+        </div>
+    </nav>
 
-<main class="max-w-xl mx-auto p-4 space-y-4">
-    <form method="GET" class="flex gap-2">
-      <input name="area" value="{{ request('area')}}" placeholder="Search your area,e.g. Mnarani" class="flex-1 rounded-lg border p-2">
-      <button class="bg-blue-700 text-white px-4 rounded-lg">Search</button>      
-    </form>
+    <main class="mf-page">
+        <section class="mf-hero">
+            <div>
+                <span class="mf-eyebrow"><span>●</span> Local home care</span>
+                <h1>Clean home.<br>Clear mind.</h1>
+                <p>Find trusted laundry and cleaning help in your neighbourhood. Simple booking, clear pricing and people you can rely on.</p>
+            </div>
+            <div class="mf-hero-art" aria-hidden="true">
+                <div class="mf-hero-art-inner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9 19v-6h6v6"/><path d="M16 7V4h3v5"/></svg>
+                </div>
+            </div>
+        </section>
 
-@if ($errors->any())
-   <p class="text-red-600">{{$errors->first()}}</p>
-@endif
+        <div class="mf-search-wrap">
+            <form method="GET" class="mf-search">
+                <input name="area" value="{{ request('area') }}" placeholder="Search by area, e.g. Mnarani" aria-label="Search area">
+                <button class="mf-btn mf-btn-primary">Search</button>
+            </form>
+        </div>
 
-@forelse ($profiles as $p)
-<section class="bg-white rounded-2xl p-4 shadow">
-    <h2 class="text-xl font-bold">{{ $p->user->name }}</h2>
-    <p class="text-sm">{{ $p->area }} &middot; {{ $p->services }}</p>
-    @if($p->bio)<p class="mt-1">{{ $p->bio }}</p>@endif
+        @if ($errors->any())
+            <p class="mf-status-card">{{ $errors->first() }}</p>
+        @endif
 
-    @auth
-      @if (auth()->user()->role === 'client')
-       <form method="POST" action="{{ route('requests.store',$p) }}" class="mt-3 space-y-2">
-            @csrf
-            @foreach (array_map('trim',explode(',',$p->services)) as $s)
-            <label class="block"><input type="checkbox" name="services[]" value="{{ $s }}">{{ $s}}</label>
-            @endforeach
-            <select name="size" class="w-full rounded border p-2"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select>
-            <input type="date" name="day" min="{{ now()->toDateString()}}"required class="w-full rounded border p-2">
-            <select name="time" class="w-full rounded border p-2"><option>Morning</option><option>Afternoon</option></select>
-            <input name="location" placeholder="Estate and house number" required class="w-full rounded border p-2">
-            <textarea name="note" placeholder="Notes (optonal)" class="w-full rounded border p-2"></textarea>
-            <button class="w-full bg-blue-700 text-white py-2 rounded-full font-bold">Send on WhatsApp</button>
-       </form>
-      @endif
-    @else
-     <a href="{{ route('login')}}" class="inline-block mt-3 text-blue-700 font-bold">Log in to book</a>
-    @endauth
-</section>
-@empty
-   <p>No mama fua found in that area yet.</p>
-@endforelse
-</main>
+        <div class="mf-section-head">
+            <div>
+                <h2>Available in your area</h2>
+                <p>{{ $profiles->count() }} {{ Str::plural('professional', $profiles->count()) }} found</p>
+            </div>
+        </div>
+
+        <div class="mf-grid">
+        @forelse ($profiles as $p)
+            <section class="mf-card mf-profile">
+                <div class="mf-profile-top">
+                    <div class="mf-profile-name">
+                        <div class="mf-avatar">{{ strtoupper(substr($p->user->name, 0, 1)) }}</div>
+                        <div>
+                            <h3>{{ $p->user->name }}</h3>
+                            <p class="mf-area">{{ $p->area }}</p>
+                        </div>
+                    </div>
+                    <span class="mf-badge">Verified</span>
+                </div>
+                @if($p->bio)<p class="mf-bio">{{ $p->bio }}</p>@endif
+                <div class="mf-tags">
+                    @foreach(array_map('trim', explode(',', $p->services)) as $service)
+                        <span class="mf-tag">{{ $service }}</span>
+                    @endforeach
+                </div>
+
+                @auth
+                    @if (auth()->user()->role === 'client')
+                        <form method="POST" action="{{ route('requests.store',$p) }}" class="mf-booking">
+                            @csrf
+                            <div class="mf-booking-grid">
+                                <div class="mf-field-full">
+                                    <p class="text-xs font-bold text-slate-500 mb-2">Choose services</p>
+                                    <div class="flex flex-wrap gap-3">
+                                        @foreach (array_map('trim',explode(',',$p->services)) as $s)
+                                            <label class="mf-service-check"><input type="checkbox" name="services[]" value="{{ $s }}"> {{ $s }}</label>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <select name="size" class="mf-field" aria-label="Laundry size">
+                                    <option value="small">Small load</option>
+                                    <option value="medium" selected>Medium load</option>
+                                    <option value="large">Large load</option>
+                                </select>
+                                <input type="date" name="day" min="{{ now()->toDateString() }}" required class="mf-field" aria-label="Booking date">
+                                <select name="time" class="mf-field" aria-label="Preferred time">
+                                    <option>Morning</option><option>Afternoon</option>
+                                </select>
+                                <input name="location" placeholder="Estate and house number" required class="mf-field" aria-label="Location">
+                                <textarea name="note" placeholder="Notes (optional)" class="mf-field mf-field-full" rows="2"></textarea>
+                                <button class="mf-btn mf-btn-primary mf-field-full">Send booking request</button>
+                            </div>
+                        </form>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="mf-btn mf-btn-soft mt-4 w-full">Log in to book</a>
+                @endauth
+            </section>
+        @empty
+            <div class="mf-card mf-empty mf-field-full">
+                <strong class="block text-lg text-slate-700">No matches found</strong>
+                <span>Try another area or check back soon.</span>
+            </div>
+        @endforelse
+        </div>
+    </main>
+</div>
 </body>
