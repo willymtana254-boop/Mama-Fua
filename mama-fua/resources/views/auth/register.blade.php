@@ -39,6 +39,33 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <div class="mt-4">
+            <x-input-label for="role" value="I am a" />
+            <select id="role" name="role" class="block mt-1 w-full rounded-md border-gray-300" onchange="document.getElementById('fua-fields').hidden = this.value !== 'mama_fua'">
+                <option value="client" @selected(old('role', 'client') === 'client')>Client (I need laundry or cleaning)</option>
+                <option value="mama_fua" @selected(old('role') === 'mama_fua')>Mama fua (I offer services)</option>
+            </select>
+            <x-input-error :messages="$errors->get('role')" class="mt-2" />
+        </div>
+
+        <div id="fua-fields" @if(old('role') !== 'mama_fua') hidden @endif>
+            <div class="mt-4">
+                <x-input-label for="phone" value="WhatsApp phone" />
+                <x-text-input id="phone" name="phone" :value="old('phone')" class="block mt-1 w-full" placeholder="0712345678" />
+                <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+            </div>
+            <div class="mt-4">
+                <x-input-label for="area" value="Area you serve" />
+                <x-text-input id="area" name="area" :value="old('area')" class="block mt-1 w-full" />
+                <x-input-error :messages="$errors->get('area')" class="mt-2" />
+            </div>
+            <div class="mt-4">
+                <x-input-label for="services" value="Services (comma separated)" />
+                <x-text-input id="services" name="services" :value="old('services')" class="block mt-1 w-full" placeholder="Washing clothes, Ironing, House cleaning" />
+                <x-input-error :messages="$errors->get('services')" class="mt-2" />
+            </div>
+        </div>
+
         <div class="flex items-center justify-end mt-4">
             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
@@ -47,20 +74,6 @@
             <x-primary-button class="ms-4">
                 {{ __('Register') }}
             </x-primary-button>
-        </div>
-
-        <div class="mt-4">
-            <x-input-label for="role" value="I am a" />
-            <select id="role" name="role" class="block mt-1 w-full rounded-md border-gray-300" onchange="document.getElementById('fua-fields').hidden = this.value !== 'mama_fua'">
-                <option value="client">Client (I need laundry or cleaning)</option>
-                <option value="mama_fua">Mama fua (I offer services)</option>
-            </select>
-        </div>
-
-        <div id="fua-fields" hidden>
-            <div class="mt-4"><x-input-label for ="phone" value="WhatsApp phone" /><x-text-input id="phone" name="phone" class="block mt-1 w-full" placeholder="0712345678" /></div>
-            <div class="mt-4"><x-input-label for ="area"  value="Area you serve"/><x-text-input id="area" name="area" class="block mt-1 w-full"/></div>
-            <div class="mt-4"><x-input-label for ="services" value="services" value="Services(comma separated)"/><x-text-input id="services" name="services" class="block mt-1 w-full" placeholder="Washing clothes, Ironing, House cleaning"/></div>
         </div>
     </form>
 </x-guest-layout>

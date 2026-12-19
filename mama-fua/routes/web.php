@@ -2,6 +2,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ClientRequestController;
 use App\Http\Controllers\MamaFuaController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,12 @@ Route::middleware(['auth','role:mama_fua'])->prefix('fua')->group(function() {
 Route::middleware(['auth','role:admin'])->prefix('admin')->group(function(){
     Route::get('/',[AdminController::class,'index'])->name('admin.index');
     Route::patch('/mama-fuas/{profile}',[AdminController::class,'setstatus'])->name('admin.status');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MamaFuaProfile extends Model
 {
-    protected $filliable = ['user_id','phone','services','bio','status'];
+    protected $fillable = ['user_id','phone','area','services','bio','status'];
 
     public function user() { return $this->belongsTo(user::class); }
     public function requests() { return $this->hasMany(ServiceRequest::class); }
