@@ -73,8 +73,14 @@
                     <span class="mf-badge">Verified</span>
                 </div>
                 @if($p->bio)<p class="mf-bio">{{ $p->bio }}</p>@endif
+                @php
+                    $offered  = $p->offeredServices;
+                    $tagNames = $offered->isNotEmpty()
+                        ? $offered->pluck('name')
+                        : collect(array_map('trim', explode(',', $p->services)));
+                @endphp
                 <div class="mf-tags">
-                    @foreach(array_map('trim', explode(',', $p->services)) as $service)
+                    @foreach ($tagNames as $service)
                         <span class="mf-tag">{{ $service }}</span>
                     @endforeach
                 </div>
@@ -85,13 +91,14 @@
                             $pre  = old('profile_id') == $p->id;
                             $last = auth()->user()->serviceRequests()
                                         ->where('mama_fua_profile_id', $p->id)->latest()->first();
+                           $bookable = $offered->isNotEmpty() ? $offered->where('active',true)->where('price','>',0) : $services;
                         @endphp
 
                         @if ($last)
                             <a href="{{ route('requests.rebook', $last) }}" class="mf-btn mf-btn-soft mt-3 w-full">↻ Rebook as last time</a>
                         @endif
 
-                        @if ($services->isEmpty())
+                        @if ($bookable->isEmpty())
                             <p class="mt-3 text-sm">Prices are not set yet. Please check back soon.</p>
                         @else
                         <form method="POST" action="{{ route('requests.store', $p) }}" class="mf-booking"
@@ -102,7 +109,7 @@
                                 <div class="mf-field-full">
                                     <p class="text-xs font-bold text-slate-500 mb-2">Choose services</p>
                                     <div class="flex flex-wrap gap-3">
-                                        @foreach ($services as $s)
+                                        @foreach ($bookable as $s)
                                             <label class="mf-service-check">
                                                 <input type="checkbox" name="services[]" value="{{ $s->id }}"
                                                        data-price="{{ $s->price }}"

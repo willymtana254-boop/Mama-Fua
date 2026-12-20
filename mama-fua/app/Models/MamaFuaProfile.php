@@ -10,7 +10,10 @@ class MamaFuaProfile extends Model
     public function user() { return $this->belongsTo(user::class); }
     public function requests() { return $this->hasMany(ServiceRequest::class); }
 
-    public function scopeApproved($q) { return $q ->where('status','approved'); }
+    //the services she picked from the admin's list
+    public function offeredServices() { return $this->belongsToMany(Service::class);}
+
+    public function scopeApproved($q) { return $q->where('status','approved'); }
 
     // 0712345678 or +254712345678 -> 254712345678(format wa.me needs)
     public function whatsappNumber(): string

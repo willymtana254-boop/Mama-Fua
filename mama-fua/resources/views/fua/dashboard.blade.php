@@ -25,11 +25,15 @@
     <main class="mf-page mf-dashboard">
         <aside class="mf-sidebar">
             <a href="{{ route('fua.dashboard') }}" class="mf-sidebar-link active">My bookings</a>
+            <a href="{{ route('fua.services') }}" class="mf-sidebar-link">My services</a>
             <a href="{{ route('profile.edit') }}" class="mf-sidebar-link">Profile</a>
         </aside>
 
         <div class="mf-content">
             <section class="mf-welcome">
+                @if (session('status'))
+                    <p class="mf-status-card">{{ session('status') }} </p>
+                @endif
                 <div>
                     <h1>Hello, {{ auth()->user()->name }}</h1>
                     <p>Here is what is happening with your bookings.</p>

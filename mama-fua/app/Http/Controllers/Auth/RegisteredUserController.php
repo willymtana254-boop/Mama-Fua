@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-
+use App\Models\Service;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\MamaFuaProfile;
@@ -24,7 +24,9 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        $services = Service::where('active',true)->orderBy('name')->get();
+
+        return view('auth.register',compact('services'));
     }
 
     /**
@@ -34,8 +36,6 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->merge(['role' => $request->input('role', 'client')]);
-
         $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
@@ -44,8 +44,10 @@ class RegisteredUserController extends Controller
             'phone'    => ['required_if:role,mama_fua', 'nullable','string','max:20'],
             'area'     => ['required_if:role,mama_fua', 'nullable','string','max:100'],
             'services' => ['required_if:role,mama_fua', 'nullable','string','max:255'],
+            'services.*'=>['exists:services,id'],
             'id_photo' => ['required_if:role,mama_fua', 'nullable','image','max:4096'],
         ]);
+
         $user = User::create([
             'name'     => $request->name,
             'email'    => $request->email,
@@ -54,13 +56,17 @@ class RegisteredUserController extends Controller
         ]);
         
         if($user->role === 'mama_fua') {
-           MamaFuaProfile::create([
+            $ids= $request->input('services',[]);
+
+            $profile =  MamaFuaProfile::create([
                'user_id'  => $user->id,
                'phone'    => $request->phone,
                'area'     => $request->area,
-               'services' => $request->services,
+               'services' => Service::whereIn('id',$ids)->orderBy('name')->pluck('name')->join(','),
                'id_photo' => $request->file('id_photo')->store('ids','local'),
            ]);
+
+           $profile->offeredServices()->sync($ids);
         }
 
         event(new Registered($user));

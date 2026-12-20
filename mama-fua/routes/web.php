@@ -18,11 +18,14 @@ Route::get('/dashboard',fn () => match(auth()->user()->role) {
 
 Route::middleware(['auth','role:client'])->group(function(){
     Route::post('/mama-fuas/{profile}/request',[ClientRequestController::class,'store'])->name('requests.store');
+    Route::get('/requests/{serviceRequest}/rebook',[ClientRequestController::class,'rebook'])->name('requests.rebook');
 });
 
 Route::middleware(['auth','role:mama_fua'])->prefix('fua')->group(function() {
     Route::get('/',[MamaFuaController::class,'dashboard'])->name('fua.dashboard');
     Route::patch('/requests/{serviceRequest}',[MamaFuaController::class,'updateRequest'])->name('fua.requests.update');
+    Route::get('/services',[MamaFuaController::class, 'services'])->name('fua.services');
+    Route::put('/services',[MamaFuaController::class,  'saveServices'])->name('fua.services.save');
 });
 
 Route::middleware(['auth','role:admin'])->prefix('admin')->group(function(){

@@ -62,9 +62,20 @@
                 <x-input-error :messages="$errors->get('area')" class="mt-2" />
             </div>
             <div class="mt-4">
-                <x-input-label for="services" value="Services (comma separated)" />
-                <x-text-input id="services" name="services" :value="old('services')" class="block mt-1 w-full" placeholder="Washing clothes, Ironing, House cleaning" />
-                <x-input-error :messages="$errors->get('services')" class="mt-2" />
+                <x-input-label value="Services you offer" />
+                <details class="mt-1 rounded-md border border-gray-300 bg-white"@if ($errors->has('services')) open @endif>
+                    <summary class="cursor-pointer p-2">Select services</summary>
+                    <div class="p-3 space-y-2">
+                        @foreach( $services as $s)
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" name="services[]" value="{{ $s->id }}"
+                                       @checked(in_array($s->id, old('services', [])))>
+                                {{ $s->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                </details>
+                <x-input-error  :messages="$errors->get('services')" class="mt-2" />
             </div>
             <div class="mt-4">
                 <x-input-label for="id_photo" value="National ID photo (only the admin sees this)" />

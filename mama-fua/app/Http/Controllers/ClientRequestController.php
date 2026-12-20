@@ -28,7 +28,13 @@ class ClientRequestController extends Controller
             'brings_supplies' =>'nullable|boolean' ,
         ]);
 
-        $services = Service::whereIn('id', $data['services'])->where9('active',true)->get();
+        $offeredIds = $profile->offeredServices()->pluck('services.id');
+
+        $services = Service::whereIn('id',$data['services'])
+            ->where('active',true)
+            ->where('price','>',0)
+            ->when($offeredIds->isNotEmpty(), fn ($q) => $q->whereIn('id', $offeredIds))
+            ->get();
         if ($services->isEmpty()) {
             return back()->withErrors(['services'=> 'pick at least one available service.'])->withInput();
         }
