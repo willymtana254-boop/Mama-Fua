@@ -37,8 +37,14 @@
                 <span class="mf-badge">{{ ucfirst($profile->status) }}</span>
             </section>
 
-            @if ($profile->status !== 'approved')
-                <p class="mf-status-card">Your account is <strong>{{ $profile->status }}</strong>. You will appear to clients once the admin approves you.</p>
+            @if ($profile->status === 'pending')
+                <p class="mf-status-card">Your account is <strong>pending</strong>. You will appear to clients once the admin approves you.</p>
+            @elseif ($profile->status === 'rejected')
+                <p class="mf-status-card">Your application was <strong>rejected</strong>.
+                    @if ($profile->reject_reason) Reason: {{ $profile->reject_reason }} @endif
+                </p>
+            @elseif ($profile->status === 'suspended')
+                <p class="mf-status-card">Your account is <strong>suspended</strong>. Please contact the admin.</p>
             @endif
 
             <div class="mf-section-head">
@@ -55,12 +61,26 @@
                         </div>
                         <span class="mf-badge">{{ ucfirst($r->status) }}</span>
                     </div>
+
                     <div class="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
-                        <p><span class="block text-xs font-bold text-slate-400">Services</span>{{ $r->services }} · {{ ucfirst($r->size) }}</p>
-                        <p><span class="block text-xs font-bold text-slate-400">Location</span>{{ $r->location }}</p>
+                        <p><span class="block text-xs font-bold text-slate-400">Services</span>{{ $r->services }}</p>
+                        <p><span class="block text-xs font-bold text-slate-400">Total</span>KES {{ number_format($r->total) }}</p>
+                        <p>
+                            <span class="block text-xs font-bold text-slate-400">Location</span>
+                            {{ $r->estate }}, {{ $r->location }}
+                            @if ($r->location_link)
+                                <br><a href="{{ $r->location_link }}" target="_blank" rel="noopener" class="underline">Open location</a>
+                            @endif
+                        </p>
+                        <p>
+                            <span class="block text-xs font-bold text-slate-400">Soap and supplies</span>
+                            {{ $r->brings_supplies ? 'You bring them' : 'Client provides them' }}
+                        </p>
                     </div>
+
                     @if ($r->note)<p class="mf-bio">“{{ $r->note }}”</p>@endif
-                    <form method="POST" action="{{ route('fua.requests.update',$r) }}" class="mf-request-actions">
+
+                    <form method="POST" action="{{ route('fua.requests.update', $r) }}" class="mf-request-actions">
                         @csrf @method('PATCH')
                         <button name="status" value="accepted" class="mf-btn mf-btn-success">Accept</button>
                         <button name="status" value="done" class="mf-btn mf-btn-primary">Mark done</button>

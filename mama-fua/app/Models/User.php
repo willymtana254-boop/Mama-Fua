@@ -33,4 +33,8 @@ class User extends Authenticatable
     {
     return $this->hasOne(\App\Models\MamaFuaProfile::class);
     }
+    public function serviceRequests()
+    {
+        return $this->hasMany(\App\Models\ServiceRequest::class, 'client_id');
+    }
 }

@@ -1,7 +1,7 @@
 <x-guest-layout>
     <h1>Create an account</h1>
     <p class="text-slate-500">Join as a client or an approved Mama Fua.</p>
-    <form method="POST" action="{{ route('register') }}">
+    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
         @csrf
 
         <!-- Name -->
@@ -50,7 +50,7 @@
             <x-input-error :messages="$errors->get('role')" class="mt-2" />
         </div>
 
-        <div id="fua-fields" @if(old('role') !== 'mama_fua') hidden @endif>
+        <div id="fua-fields" @if (old('role') !== 'mama_fua') hidden @endif>
             <div class="mt-4">
                 <x-input-label for="phone" value="WhatsApp phone" />
                 <x-text-input id="phone" name="phone" :value="old('phone')" class="block mt-1 w-full" placeholder="0712345678" />
@@ -65,6 +65,11 @@
                 <x-input-label for="services" value="Services (comma separated)" />
                 <x-text-input id="services" name="services" :value="old('services')" class="block mt-1 w-full" placeholder="Washing clothes, Ironing, House cleaning" />
                 <x-input-error :messages="$errors->get('services')" class="mt-2" />
+            </div>
+            <div class="mt-4">
+                <x-input-label for="id_photo" value="National ID photo (only the admin sees this)" />
+                <input id="id_photo" name="id_photo" type="file" accept="image/*" class="block mt-1 w-full">
+                <x-input-error :messages="$errors->get('id_photo')" class="mt-2" />
             </div>
         </div>
 

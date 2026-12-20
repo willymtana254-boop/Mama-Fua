@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminServiceController;
 use App\Http\Controllers\ClientRequestController;
 use App\Http\Controllers\MamaFuaController;
 use App\Http\Controllers\ProfileController;
@@ -27,6 +28,11 @@ Route::middleware(['auth','role:mama_fua'])->prefix('fua')->group(function() {
 Route::middleware(['auth','role:admin'])->prefix('admin')->group(function(){
     Route::get('/',[AdminController::class,'index'])->name('admin.index');
     Route::patch('/mama-fuas/{profile}',[AdminController::class,'setstatus'])->name('admin.status');
+
+    Route::get('/services', [AdminServiceController::class, 'index'])->name('admin.services');
+    Route::post('/services',[AdminServiceController::class,  'store'])->name('admin.services.store');
+    Route::patch('/services/{service}',[AdminServiceController::class, 'update'])->name('admin.services.update');
+    
 });
 
 Route::middleware('auth')->group(function () {

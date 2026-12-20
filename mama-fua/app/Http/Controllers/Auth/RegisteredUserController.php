@@ -44,6 +44,7 @@ class RegisteredUserController extends Controller
             'phone'    => ['required_if:role,mama_fua', 'nullable','string','max:20'],
             'area'     => ['required_if:role,mama_fua', 'nullable','string','max:100'],
             'services' => ['required_if:role,mama_fua', 'nullable','string','max:255'],
+            'id_photo' => ['required_if:role,mama_fua', 'nullable','image','max:4096'],
         ]);
         $user = User::create([
             'name'     => $request->name,
@@ -58,11 +59,11 @@ class RegisteredUserController extends Controller
                'phone'    => $request->phone,
                'area'     => $request->area,
                'services' => $request->services,
+               'id_photo' => $request->file('id_photo')->store('ids','local'),
            ]);
         }
 
         event(new Registered($user));
-
         Auth::login($user);
 
         return redirect(route('dashboard', absolute: false));

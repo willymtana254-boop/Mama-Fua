@@ -1,13 +1,11 @@
 <?php
 namespace App\Models;
-use Illuminate\Database\Eloquent\Builder;
+
 use Illuminate\Database\Eloquent\Model;
-
-
 
 class MamaFuaProfile extends Model
 {
-    protected $fillable = ['user_id','phone','area','services','bio','status'];
+    protected $fillable = ['user_id','phone','area','services','bio','status','id_photo','reject_reason'];
 
     public function user() { return $this->belongsTo(user::class); }
     public function requests() { return $this->hasMany(ServiceRequest::class); }

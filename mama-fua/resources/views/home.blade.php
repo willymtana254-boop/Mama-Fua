@@ -61,7 +61,7 @@
 
         <div class="mf-grid">
         @forelse ($profiles as $p)
-            <section class="mf-card mf-profile">
+            <section id="profile-{{ $p->id }}" class="mf-card mf-profile">
                 <div class="mf-profile-top">
                     <div class="mf-profile-name">
                         <div class="mf-avatar">{{ strtoupper(substr($p->user->name, 0, 1)) }}</div>
@@ -81,31 +81,68 @@
 
                 @auth
                     @if (auth()->user()->role === 'client')
-                        <form method="POST" action="{{ route('requests.store',$p) }}" class="mf-booking">
+                        @php
+                            $pre  = old('profile_id') == $p->id;
+                            $last = auth()->user()->serviceRequests()
+                                        ->where('mama_fua_profile_id', $p->id)->latest()->first();
+                        @endphp
+
+                        @if ($last)
+                            <a href="{{ route('requests.rebook', $last) }}" class="mf-btn mf-btn-soft mt-3 w-full">↻ Rebook as last time</a>
+                        @endif
+
+                        @if ($services->isEmpty())
+                            <p class="mt-3 text-sm">Prices are not set yet. Please check back soon.</p>
+                        @else
+                        <form method="POST" action="{{ route('requests.store', $p) }}" class="mf-booking"
+                              data-fee="{{ config('mamafua.supplies_fee') }}">
                             @csrf
+                            <input type="hidden" name="profile_id" value="{{ $p->id }}">
                             <div class="mf-booking-grid">
                                 <div class="mf-field-full">
                                     <p class="text-xs font-bold text-slate-500 mb-2">Choose services</p>
                                     <div class="flex flex-wrap gap-3">
-                                        @foreach (array_map('trim',explode(',',$p->services)) as $s)
-                                            <label class="mf-service-check"><input type="checkbox" name="services[]" value="{{ $s }}"> {{ $s }}</label>
+                                        @foreach ($services as $s)
+                                            <label class="mf-service-check">
+                                                <input type="checkbox" name="services[]" value="{{ $s->id }}"
+                                                       data-price="{{ $s->price }}"
+                                                       @checked($pre && in_array($s->id, old('services', [])))>
+                                                {{ $s->name }}: KES {{ number_format($s->price) }}
+                                            </label>
                                         @endforeach
                                     </div>
                                 </div>
-                                <select name="size" class="mf-field" aria-label="Laundry size">
-                                    <option value="small">Small load</option>
-                                    <option value="medium" selected>Medium load</option>
-                                    <option value="large">Large load</option>
+
+                                <select name="estate" required class="mf-field" aria-label="Estate">
+                                    @foreach (config('mamafua.estates') as $e)
+                                        <option value="{{ $e }}" @selected($pre && old('estate') === $e)>{{ $e }}</option>
+                                    @endforeach
                                 </select>
+
+                                <input name="location" placeholder="House number / court / landmark" required
+                                       value="{{ $pre ? old('location') : '' }}" class="mf-field" aria-label="House or landmark">
+
+                                <input type="url" name="location_link" placeholder="WhatsApp location link (optional)"
+                                       value="{{ $pre ? old('location_link') : '' }}" class="mf-field mf-field-full" aria-label="Location link">
+
+                                <label class="mf-service-check mf-field-full">
+                                    <input type="checkbox" name="brings_supplies" value="1" @checked($pre && old('brings_supplies'))>
+                                    Mama fua brings soap and supplies (+ KES {{ number_format(config('mamafua.supplies_fee')) }})
+                                </label>
+
                                 <input type="date" name="day" min="{{ now()->toDateString() }}" required class="mf-field" aria-label="Booking date">
                                 <select name="time" class="mf-field" aria-label="Preferred time">
-                                    <option>Morning</option><option>Afternoon</option>
+                                    <option @selected($pre && old('time') === 'Morning')>Morning</option>
+                                    <option @selected($pre && old('time') === 'Afternoon')>Afternoon</option>
                                 </select>
-                                <input name="location" placeholder="Estate and house number" required class="mf-field" aria-label="Location">
-                                <textarea name="note" placeholder="Notes (optional)" class="mf-field mf-field-full" rows="2"></textarea>
+
+                                <textarea name="note" placeholder="Notes (optional)" class="mf-field mf-field-full" rows="2">{{ $pre ? old('note') : '' }}</textarea>
+
+                                <p class="mf-field-full font-bold">Total: KES <span class="mf-total">0</span></p>
                                 <button class="mf-btn mf-btn-primary mf-field-full">Send booking request</button>
                             </div>
                         </form>
+                        @endif
                     @endif
                 @else
                     <a href="{{ route('login') }}" class="mf-btn mf-btn-soft mt-4 w-full">Log in to book</a>
@@ -120,4 +157,19 @@
         </div>
     </main>
 </div>
+
+<script>
+document.querySelectorAll('form[data-fee]').forEach(f => {
+    const out = f.querySelector('.mf-total'), fee = +f.dataset.fee;
+    const calc = () => {
+        let t = 0;
+        f.querySelectorAll('input[name="services[]"]:checked').forEach(c => t += +c.dataset.price);
+        if (f.querySelector('[name=brings_supplies]').checked) t += fee;
+        out.textContent = t.toLocaleString();
+    };
+    f.addEventListener('change', calc);
+    calc();
+});
+</script>
 </body>
+</html>
