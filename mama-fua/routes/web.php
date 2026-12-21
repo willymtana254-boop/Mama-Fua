@@ -22,7 +22,7 @@ Route::middleware(['auth','role:client'])->group(function(){
     Route::get('/requests/{serviceRequest}/rebook',[ClientRequestController::class,'rebook'])->name('requests.rebook');
 
     Route::get('/my-bookings', [ClientBookingController::class,'index'])->name('client.bookings');
-    Route::patch('/my-bookings/{servicesRequest}/cancel', [ClientBookingController::class,'cancel'])->name('client.bookings.cancel');
+    Route::patch('/my-bookings/{serviceRequest}/cancel', [ClientBookingController::class,'cancel'])->name('client.bookings.cancel');
     Route::post('/my-bookings/{serviceRequest}/review',[ClientBookingController::class,'review'])->name('client.bookings.review');
 });
 

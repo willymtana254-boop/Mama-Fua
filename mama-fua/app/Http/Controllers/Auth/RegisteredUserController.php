@@ -40,11 +40,11 @@ class RegisteredUserController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role'     => ['required', Rule::in(['client','mama_fua'])],
+            'role'     => ['sometimes', 'nullable', Rule::in(['client','mama_fua'])],
             'phone'    => ['required_if:role,mama_fua', 'nullable','string','max:20'],
             'area'     => ['required_if:role,mama_fua', 'nullable','string','max:100'],
-            'services' => ['required_if:role,mama_fua', 'nullable','string','max:255'],
-            'services.*'=>['exists:services,id'],
+            'services' => ['required_if:role,mama_fua', 'nullable','array','min:1'],
+            'services.*'=>['sometimes', 'exists:services,id'],
             'id_photo' => ['required_if:role,mama_fua', 'nullable','image','max:4096'],
         ]);
 
@@ -52,7 +52,7 @@ class RegisteredUserController extends Controller
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => $request->role,
+            'role'     => $request->input('role', 'client'),
         ]);
         
         if($user->role === 'mama_fua') {

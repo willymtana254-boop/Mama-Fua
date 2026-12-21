@@ -26,7 +26,7 @@ class MamaFuaController extends Controller
         return back();
     }
     // "My services": pick from the admin's list
-    public function service(Request $request)
+    public function services(Request $request)
     {
         $profile = $request->user()->mamaFuaProfile;
         $services = Service::where('active',true)->orderBy('name')->get();

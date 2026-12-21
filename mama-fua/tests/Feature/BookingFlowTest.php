@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\MamaFuaProfile;
+use App\Models\Service;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BookingFlowTest extends TestCase
@@ -13,6 +16,10 @@ class BookingFlowTest extends TestCase
 
     public function test_mama_fua_registration_creates_a_profile(): void
     {
+        Storage::fake('local');
+
+        $service = Service::create(['name' => 'Washing clothes', 'price' => 500, 'active' => true]);
+
         $this->post('/register', [
             'name' => 'Amina Worker',
             'email' => 'amina@example.com',
@@ -21,7 +28,11 @@ class BookingFlowTest extends TestCase
             'role' => 'mama_fua',
             'phone' => '0712345678',
             'area' => 'Mnarani',
-            'services' => 'Washing clothes',
+            'services' => [$service->id],
+            'id_photo' => UploadedFile::fake()->createWithContent(
+                'id.jpg',
+                base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+            )->mimeType('image/jpeg'),
         ])->assertRedirect('/dashboard');
 
         $user = User::where('email', 'amina@example.com')->firstOrFail();
@@ -46,15 +57,19 @@ class BookingFlowTest extends TestCase
             'services' => 'Washing clothes',
             'status' => 'approved',
         ]);
+        $service = Service::create(['name' => 'Washing clothes', 'price' => 500, 'active' => true]);
+        $profile->offeredServices()->attach($service);
 
         $response = $this->actingAs($client)->post(route('requests.store', $profile), [
-            'services' => ['Washing clothes'],
+            'services' => [$service->id],
             'size' => 'small',
+            'estate' => 'Mnarani',
             'day' => now()->addDay()->toDateString(),
             'time' => 'Morning',
             'location' => 'Mnarani, House 12',
         ]);
 
+        $response->assertSessionHasNoErrors();
         $response->assertRedirect();
         $this->assertStringStartsWith(
             'https://wa.me/254712345678?text=',

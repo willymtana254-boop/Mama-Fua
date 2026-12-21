@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My bookings- Mama Fua </title>
-    @vite(['resources/css/app.css',resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
 <div class="mf-shell">
@@ -30,12 +30,12 @@
         @if (session('status'))
             <p class="mf-status-card">{{ session('status') }}</p>
         @endif
-        @if ($errors<any())
+        @if ($errors->any())
             <p class="mf-status-card">{{ $errors->first() }}</p>
         @endif
 
         <div class="mf-grid mt-5">
-            @forelse ($booking as $b)
+            @forelse ($bookings as $b)
                <article class="mf-card mf-request">
                   <div class="mf-request-top">
                       <div>
@@ -48,7 +48,7 @@
                   <div class="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
                       <p><span class="block text-xs font-bold text-slate-400">Services</span>{{ $b->services }}</p>
                       <p><span class="block text-xs font-bold text-slate-400">Total</span>KES {{ number_format($b->total) }}</p>
-                      <p><span class="block text-xs font-bold text-slate-400">Location</span>{{ $b-estate }}, {{ $b->location }}</p>
+                      <p><span class="block text-xs font-bold text-slate-400">Location</span>{{ $b->estate }}, {{ $b->location }}</p>
                   </div>
 
                   {{-- cancel while still open --}}
@@ -62,11 +62,11 @@
 
                   {{--after the job is done: rebook, then review --}}
                   @if ($b->status === 'done')
-                      <a href={{ route('requests.rebook', $b) }}" class="mf-btn mf-btn-soft mt-3">  Book again</a>
+                      <a href="{{ route('requests.rebook', $b) }}" class="mf-btn mf-btn-soft mt-3">Book again</a>
                       
                       @if ($b->review)
-                          <p> class ="mt-3 font-bold">
-                             Your rating:{{ str_repeat(' ',$b->review->rating) }}{{ str_repeat(' ',5-$b->review->rating) }}
+                          <p class="mt-3 font-bold">
+                             Your rating: {{ str_repeat('*', $b->review->rating) }}
                           </p>
                           @if ($b->review->comment)<p class="mf-bio">"{{ $b->review->comment}}"</p> @endif
                        @else

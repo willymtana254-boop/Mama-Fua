@@ -13,7 +13,7 @@ class Sms
         if(!$cfg['key']) return; // SMS not configured yet
 
         try{
-            $host = $cfg['sandbox'] ? 'api.sandbox.africastalking,com' : 'api.africastalking.com';
+            $host = $cfg['sandbox'] ? 'api.sandbox.africastalking.com' : 'api.africastalking.com';
 
             Http::timeout(8)
                 ->withHeaders(['apikey' => $cfg['key'],'Accept' => 'application/json'])
