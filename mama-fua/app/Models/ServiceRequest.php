@@ -19,4 +19,5 @@ class ServiceRequest extends Model
     
     public function client() { return $this->belongsTo(User::class,'client_id'); }
     public function mamaFua() { return $this->belongsTo(MamaFuaProfile::class,'mama_fua_profile_id'); }
+    public function review() { return $this->hasOne(Review::class); }
 }

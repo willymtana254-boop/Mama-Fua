@@ -9,6 +9,7 @@ class MamaFuaProfile extends Model
 
     public function user() { return $this->belongsTo(user::class); }
     public function requests() { return $this->hasMany(ServiceRequest::class); }
+    public function reviews() { return $this->hasMany(Review::class); }
 
     //the services she picked from the admin's list
     public function offeredServices() { return $this->belongsToMany(Service::class);}

@@ -18,6 +18,9 @@
             </a>
             <div class="mf-nav-actions">
                 @auth
+                @if (auth()->user()->role === 'client')
+                    <a href="{{ route('client.bookings')}}" class="mf-btn mf-btn-secondary">My bookings</a>
+                @endif
                     <a href="{{ route('dashboard') }}" class="mf-btn mf-btn-primary">My account</a>
                 @else
                     <a href="{{ route('login') }}" class="mf-btn mf-btn-secondary">Log in</a>
@@ -68,6 +71,11 @@
                         <div>
                             <h3>{{ $p->user->name }}</h3>
                             <p class="mf-area">{{ $p->area }}</p>
+                            @if ($p->reviews_count)
+                                <p class="mf-area">  {{ number_format($p->reviews_avg_rating, 1) }} ({{  $p->reviews_count }} {{\Illuminate\Support\Str::plural('review',$p->reviews_count)}})</p>
+                            @else
+                                <p class="mf-area">New . no reviews yet</p>
+                            @endif
                         </div>
                     </div>
                     <span class="mf-badge">Verified</span>

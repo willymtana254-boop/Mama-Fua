@@ -10,6 +10,7 @@ class MamaFuaController extends Controller
     public function dashboard(Request $request)
     {
         $profile= $request->user()->mamaFuaProfile;
+        $profile->loadAvg('reviews','rating')->loadCount('reviews');
         $requests = $profile->requests()->with('client')->latest()->get();
 
         return view('fua.dashboard', compact('profile','requests'));

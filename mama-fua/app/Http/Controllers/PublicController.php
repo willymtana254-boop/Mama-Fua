@@ -11,6 +11,8 @@ class PublicController extends Controller
     {
         $profiles= MamaFuaProfile::approved()
         ->with('user','offeredServices')
+        ->withAvg('reviews', 'rating')
+        ->withCount('reviews')
         ->when($request->area, fn($q, $a)=> $q->where('area','like',"%$a%"))
         ->get();
         

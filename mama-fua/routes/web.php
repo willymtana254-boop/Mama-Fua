@@ -2,6 +2,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminServiceController;
 use App\Http\Controllers\ClientRequestController;
+use App\Http\Controllers\ClientBookingController;
 use App\Http\Controllers\MamaFuaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
@@ -19,6 +20,10 @@ Route::get('/dashboard',fn () => match(auth()->user()->role) {
 Route::middleware(['auth','role:client'])->group(function(){
     Route::post('/mama-fuas/{profile}/request',[ClientRequestController::class,'store'])->name('requests.store');
     Route::get('/requests/{serviceRequest}/rebook',[ClientRequestController::class,'rebook'])->name('requests.rebook');
+
+    Route::get('/my-bookings', [ClientBookingController::class,'index'])->name('client.bookings');
+    Route::patch('/my-bookings/{servicesRequest}/cancel', [ClientBookingController::class,'cancel'])->name('client.bookings.cancel');
+    Route::post('/my-bookings/{serviceRequest}/review',[ClientBookingController::class,'review'])->name('client.bookings.review');
 });
 
 Route::middleware(['auth','role:mama_fua'])->prefix('fua')->group(function() {
@@ -31,6 +36,7 @@ Route::middleware(['auth','role:mama_fua'])->prefix('fua')->group(function() {
 Route::middleware(['auth','role:admin'])->prefix('admin')->group(function(){
     Route::get('/',[AdminController::class,'index'])->name('admin.index');
     Route::patch('/mama-fuas/{profile}',[AdminController::class,'setstatus'])->name('admin.status');
+    Route::get('/mama-fuas/{profile}/id', [AdminController::class,'idPhoto'])->name('admin.id');
 
     Route::get('/services', [AdminServiceController::class, 'index'])->name('admin.services');
     Route::post('/services',[AdminServiceController::class,  'store'])->name('admin.services.store');
