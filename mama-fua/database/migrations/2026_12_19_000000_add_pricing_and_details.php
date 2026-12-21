@@ -17,7 +17,7 @@ return new class extends Migration {
             $t->json('service_ids')->nullable();
             $t->string('estate')->nullable();
             $t->string('location_link')->nullable();
-            $t->boolean('bring_supplies')->default(false);
+            $t->boolean('brings_supplies')->default(false);
             $t->unsignedInteger('total')->default(0);
         });
         
@@ -30,7 +30,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('mama_fua_profiles',fn (Blueprint $t) => $t->dropColumn(['id_photo','reject_reason']));
-        Schema::table('service_requests',fn(Blueprint $t) => $t->dropColumn(['services_ids','estate','location_link','bring_supplies','total']));
+        Schema::table('service_requests',fn(Blueprint $t) => $t->dropColumn(['service_ids','estate','location_link','brings_supplies','total']));
         Schema::dropIfExists('services');
     }
 };

@@ -15,7 +15,7 @@ class ClientBookingController extends Controller
             ->latest()
             ->get();
 
-        return view('client.bookings',compact('bookings'));
+        return view('bookings',compact('bookings'));
     }
 
     public function cancel(Request $request,ServiceRequest $serviceRequest)

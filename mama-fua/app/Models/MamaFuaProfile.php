@@ -12,7 +12,10 @@ class MamaFuaProfile extends Model
     public function reviews() { return $this->hasMany(Review::class); }
 
     //the services she picked from the admin's list
-    public function offeredServices() { return $this->belongsToMany(Service::class);}
+    public function offeredServices()
+    {
+        return $this->belongsToMany(Service::class, 'mama_fua_profile_services');
+    }
 
     public function scopeApproved($q) { return $q->where('status','approved'); }
 

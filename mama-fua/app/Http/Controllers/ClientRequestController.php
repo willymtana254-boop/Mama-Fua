@@ -17,7 +17,7 @@ class ClientRequestController extends Controller
 
         $data = $request->validate([
             'services' => 'required|array|min:1',
-            'services.*'=> 'string',
+            'services.*'=> 'integer',
             'size'      => 'required|in:small,medium,large',
             'day'       =>  'required|date|after_or_equal:today',
             'time'      =>  'required|in:Morning,Afternoon',
@@ -40,13 +40,15 @@ class ClientRequestController extends Controller
         }
 
         $supplies = $request->boolean('brings_supplies');
-        $total = $services->sum('price') + ('$supplies' ? (int) config('mamafa.supplies_fee') : 0);
+        $total = $services->sum('price') + ($supplies ? (int) config('mamafua.supplies_fee') : 0);
         $names = $services->pluck('name')->join(',');
 
         ServiceRequest::create([
             'client_id'           => $request->user()->id,
             'mama_fua_profile_id' => $profile->id,
+            'size'                => $data['size'],
             'services'            => $names,
+            'service_ids'         => $services->pluck('id')->all(),
             'estate'              => $data['estate'],
             'location'            => $data['location'],
             'location_link'       => $data['location_link'] ?? null,
@@ -83,7 +85,7 @@ class ClientRequestController extends Controller
 
         return redirect(route('home') .  '#profile-' . $serviceRequest->mama_fua_profile_id)->withInput([
             'profile_id'      => $serviceRequest->mama_fua_profile_id,
-            'services'        => $servicesRequest->service_ids ?? [],
+            'services'        => $serviceRequest->service_ids ?? [],
             'estate'          => $serviceRequest ->estate,
             'location'        => $serviceRequest ->location,
             'location_link'   => $serviceRequest ->location_link,
